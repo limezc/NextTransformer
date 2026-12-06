@@ -87,6 +87,7 @@ accompany the code.
 | `retnet` | [RetNet](https://arxiv.org/abs/2307.08621) | Fixed head-specific decay, rotary positions, retention update, output gate. The published GroupNorm is replaced with the native per-head RMSNorm. |
 | `elu_qknorm` (ELU-Norm) | [Linear Transformer](https://arxiv.org/abs/2006.16236) | Per-head RMSNorm and a fixed scale of 8 precede the positive feature map. The output uses per-head RMSNorm on the accumulated state readout. |
 | `gdn` | [Gated DeltaNet](https://arxiv.org/abs/2412.06464) | `S ← α(I − βkkᵀ)S + βkvᵀ`; scalar per-head decay before the delta update; output RMSNorm × gain × SiLU gate. K/V dimension 128. |
+| `lightning` | [Lightning Attention (MiniMax-01)](https://arxiv.org/abs/2501.08313) §2.2.1, Algorithm 1 | NormAttention linearized to `O = Norm(Q (Kᵀ V))`, tiled into a within-block left product `[(Q_t K_tᵀ) ⊙ M] V_t` and a between-block right product `Q_t (KV)` with `KV ← KV + K_tᵀ V_t`. Q/K RMS-normalized, RoPE, `1/√d` Q scale, and a SiLU output gate (the paper's "SiLU and gating"). The MiniMax hybrid ratio (one softmax block every eight) and MoE FFN are not reproduced. Plugin `nexttransformer/methods/lightning`. |
 
 `elu_norm` follows the NormAttention idea: remove the denominator and apply a per-head output RMSNorm with a learned
 gain. `elu_qknorm` additionally applies a parameter-free FP32 RMSNorm to q and k **before** φ and multiplies by a fixed
