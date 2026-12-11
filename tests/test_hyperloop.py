@@ -1,10 +1,12 @@
 """Hyperloop plugin: looped hyper-connection algebra, begin/middle/end layout, causality, ownership and per-pass cost."""
+import warnings
 from dataclasses import replace
 
 import pytest
 import torch
 
-from nexttransformer.models.config import debug_config
+from nexttransformer.methods.hyperloop import Hyperloop
+from nexttransformer.models.config import candidate_config, debug_config
 from nexttransformer.models.lm import build_model
 from nexttransformer.protocol.compute import audit_graph
 from nexttransformer.training.optimizer import parameter_groups
@@ -69,6 +71,26 @@ def test_loop_execution_equals_sequential_execution(loops, streams):
     torch.testing.assert_close(hidden, reference, rtol=1e-5, atol=2e-6 * float(reference.abs().max()))
 
 
+def test_gradient_parity_with_sequential_oracle():
+    model = build().train()
+    model.set_training_stage(0)
+    c = model.config
+    idx = torch.randint(c.vocab_size, (2, c.sequence_len), generator=torch.Generator().manual_seed(17))
+    loss = model(idx, idx)
+    loss.backward()
+    grads = {name: p.grad.clone() for name, p in model.named_parameters() if p.grad is not None}
+    assert set(grads) == {name for name, p in model.named_parameters() if p.requires_grad}
+    model.zero_grad(set_to_none=True)
+    logits = model._readout(sequential_hidden(model, idx), None)
+    oracle_loss = model._token_loss(logits, idx).mean()
+    oracle_loss.backward()
+    torch.testing.assert_close(oracle_loss, loss, rtol=1e-4, atol=1e-5)
+    for name, p in model.named_parameters():
+        if p.requires_grad:
+            assert p.grad is not None, name
+            torch.testing.assert_close(p.grad, grads[name], rtol=1e-4, atol=1e-5)
+
+
 def test_initial_gates_match_the_source():
     model = build(perturb=False)
     n = model.config.option("streams")
@@ -127,6 +149,18 @@ def test_begin_end_must_leave_a_middle_block():
         replace(c, options=dict(c.options, begin_layers=1, end_layers=1))
 
 
+def test_window_alignment_warning():
+    c = candidate_config("hyperloop")  # formal begin=6/end=6: middle 4 aligns with SSSL
+    with warnings.catch_warnings():
+        warnings.simplefilter("error")
+        replace(c, layers=16)
+    with pytest.warns(UserWarning, match="window_pattern"):
+        replace(c, layers=15)  # middle 3 is not a multiple of the pattern length 4
+    with warnings.catch_warnings():
+        warnings.simplefilter("error")
+        debug_config("hyperloop")  # tiny debug smoke layouts are exempt
+
+
 def test_virtual_depth_enumerates_the_unrolled_stack():
     model = build(begin=1, end=1, layers=5, loops=3).eval()
     middle = model.config.n_layer - 2
@@ -172,3 +206,50 @@ def test_cached_inference_is_outside_the_reference_contract():
     with torch.no_grad():
         train_logits = model(idx)
     torch.testing.assert_close(eval_logits, train_logits)
+
+
+def test_bf16_smoke(monkeypatch):
+    # The formal protocol trains in bf16; patch the compute dtype the shell reads at build time.
+    monkeypatch.setattr("nexttransformer.models.lm.COMPUTE_DTYPE", torch.bfloat16)
+    monkeypatch.setattr("nexttransformer.models.backbone.COMPUTE_DTYPE", torch.bfloat16)
+    model = build().train()
+    model.set_training_stage(0)
+    c = model.config
+    idx = torch.randint(c.vocab_size, (2, c.sequence_len), generator=torch.Generator().manual_seed(19))
+    loss = model(idx, idx)
+    loss.backward()
+    assert torch.isfinite(loss)
+    assert all(torch.isfinite(p).all() for p in model.parameters())
+    assert all(p.grad is None or torch.isfinite(p.grad).all() for p in model.parameters())
+    streams = torch.randn(2, 5, c.option("streams"), c.width, dtype=torch.bfloat16)
+    for hc in model.residual_maps:
+        assert all(coefficient.dtype == torch.float32 for coefficient in hc.maps(streams))
+    model.eval()
+    with torch.no_grad():
+        before = model(idx)
+        changed = idx.clone()
+        changed[:, -1] = (changed[:, -1] + 1) % c.vocab_size
+        after = model(changed)
+    torch.testing.assert_close(before[:, :-1], after[:, :-1], rtol=0, atol=0)
+    direct = Hyperloop(c)
+    direct.init_weights()
+    assert all(torch.isfinite(p).all() for p in direct.parameters())
+    with torch.no_grad():
+        assert torch.isfinite(direct(idx)).all()
+
+
+def test_repeated_forward_and_resume_are_bitwise():
+    model = build().eval()
+    c = model.config
+    idx = torch.randint(c.vocab_size, (2, c.sequence_len), generator=torch.Generator().manual_seed(23))
+    with torch.no_grad():
+        first = model(idx)
+        second = model(idx)
+    assert torch.equal(first, second)
+    state = model.state_dict()
+    assert any(name.startswith("residual_maps.") for name in state)
+    restored = build(seed=99, perturb=False).eval()
+    restored.load_state_dict(state)
+    with torch.no_grad():
+        resumed = restored(idx)
+    assert torch.equal(first, resumed)

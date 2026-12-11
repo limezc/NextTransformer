@@ -50,10 +50,10 @@
     "sequence_len": 2048,
     "mlp_width": 6144,
     "layers": 16,
-    "pre_layers": 3,
-    "core_layers": 9,
-    "post_layers": 3,
-    "loops": 2,
+    "pre_layers": 6,
+    "core_layers": 4,
+    "post_layers": 6,
+    "loops": 3,
     "window_pattern": "SSSL",
     "max_loops": 3,
     "act_epsilon": 0.01,
@@ -90,7 +90,7 @@
       "streams": 4
     }
   },
-  "model_hash": "955c7e53ccd9a0332325874f199853264b9f9f4673cf5b12b6e9fdd017f4a865",
+  "model_hash": "219a928c5b1f829e47b81b03420e220e1ea107818c62a4a3f4b4534ec9b2996b",
   "calibration": {
     "status": "theoretical_preflight_passed",
     "formula_version": "reference-aten-math-v2",

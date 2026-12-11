@@ -56,6 +56,13 @@ Ouro gate logits mean **exit**. Gate t uses `CE(t) − CE(t+1)`, so a greater im
 loop receives the remaining mass. Gate Adam moments, the update index, data cursor and DDP semantics are preserved at
 the phase boundary. No-gradient coda and head work is not free.
 
+Hyperloop keeps one window type per physical middle layer across loops only when the middle depth is a multiple of the
+window-pattern length (the admitted 4-block middle over SSSL satisfies this); `check()` warns on misaligned non-debug
+layouts. Its configuration's descriptive `pre_layers`/`core_layers`/`post_layers`/`loops` fields mirror the actual
+6/4/6, loops=3 layout that the plugin reads from `options`. The cost summary's `core_layers` column is emitted by the
+shared `protocol/calibrate.py` from that config field rather than from plugin options — a shared-code point for
+maintainers; a plugin must not edit the shared calibrator to change it.
+
 ## Sparse attention
 
 `sparse.py` gathers the selected K/V before primary attention, with an independent first-order backward. Indexer and

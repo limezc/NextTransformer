@@ -8,7 +8,12 @@ diagonal sigmoid residual gate (the paper's `diagonal_gate` mixing, not mHC's Si
 After the last loop the streams are averaged and an end stack runs once. Adapted from the official
 Apache-2.0 implementation (azeitoun/hyperloop-transformer, litgpt_model.py) onto the shared reference
 shell; see docs/methods/sources for the retained mechanism and every local adaptation.
+
+Window alignment: a physical middle layer keeps the same window type on every loop only when the
+middle depth is a multiple of len(window_pattern); check() warns otherwise (debug layouts excepted).
 """
+import warnings
+
 import torch
 from torch import nn
 
@@ -105,6 +110,11 @@ def check(config):
     begin, end = config.option("begin_layers"), config.option("end_layers")
     if begin + end >= config.layers:
         raise ValueError(f"begin_layers ({begin}) + end_layers ({end}) must leave at least one middle layer below layers ({config.layers})")
+    middle, period = config.layers - begin - end, len(config.window_pattern)
+    if config.scale != "debug" and middle % period:
+        warnings.warn(f"hyperloop: middle depth ({middle}) is not a multiple of the window_pattern length "
+                      f"({period}); a physical middle layer sees different window types on different loops",
+                      stacklevel=2)
     for name in ("init_std", "alpha_init"):
         value = config.option(name)
         if not (isinstance(value, (int, float)) and not isinstance(value, bool) and value > 0):
