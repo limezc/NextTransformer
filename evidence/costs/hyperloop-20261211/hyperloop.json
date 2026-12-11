@@ -1,6 +1,6 @@
 {
   "method": "hyperloop",
-  "model_hash": "955c7e53ccd9a0332325874f199853264b9f9f4673cf5b12b6e9fdd017f4a865",
+  "model_hash": "219a928c5b1f829e47b81b03420e220e1ea107818c62a4a3f4b4534ec9b2996b",
   "source_hash": "526665f29884790a864af16385b25ede583334737f923c96a66a270a12920eff",
   "method_source": {
     "version": "method-source-v1",
@@ -20,7 +20,7 @@
       "nexttransformer/protocol/spec.py",
       "nexttransformer/training/optimizer.py"
     ],
-    "hash": "81f872cf2006c200fa19ac563024deb70fedd7fdb7e845360a322dc47e7b98e1"
+    "hash": "52c1fc6ad7b3af50c880693d4a88dea3f7e6babbdeeac6ebf49b7a4833ee57ed"
   },
   "protocol_hash": "f8cd1b56fe75a6cf1fcc76aaa9ddd15c0ed054268071b67739a677476fd291dc",
   "formula_version": "reference-aten-math-v2",
@@ -373,7 +373,7 @@
         "unknown": {},
         "diagnostic_scalar_reads": 26,
         "method": "hyperloop",
-        "model_hash": "955c7e53ccd9a0332325874f199853264b9f9f4673cf5b12b6e9fdd017f4a865",
+        "model_hash": "219a928c5b1f829e47b81b03420e220e1ea107818c62a4a3f4b4534ec9b2996b",
         "sequence_len": 2048,
         "batch": 512,
         "stage": "joint",
@@ -381,7 +381,7 @@
         "parameters": 956528359,
         "identity": {
           "source": "526665f29884790a864af16385b25ede583334737f923c96a66a270a12920eff",
-          "model": "955c7e53ccd9a0332325874f199853264b9f9f4673cf5b12b6e9fdd017f4a865",
+          "model": "219a928c5b1f829e47b81b03420e220e1ea107818c62a4a3f4b4534ec9b2996b",
           "stage": "joint",
           "depth": null,
           "t": 2048,
@@ -391,7 +391,7 @@
           "torch": "2.9.1+cu128",
           "fingerprint": "method-source-v1"
         },
-        "audit_seconds": 4.666090471000189,
+        "audit_seconds": 6.017117607000046,
         "source_files": [
           "nanochat/optim.py",
           "nexttransformer/methods/hyperloop/__init__.py",
@@ -414,7 +414,7 @@
     "status": "theoretical_preflight_passed",
     "formula_version": "reference-aten-math-v2",
     "source_hash": "526665f29884790a864af16385b25ede583334737f923c96a66a270a12920eff",
-    "method_source_hash": "81f872cf2006c200fa19ac563024deb70fedd7fdb7e845360a322dc47e7b98e1",
+    "method_source_hash": "52c1fc6ad7b3af50c880693d4a88dea3f7e6babbdeeac6ebf49b7a4833ee57ed",
     "torch": "2.9.1+cu128",
     "dense_flops_per_token": 4672398325.44785,
     "flops_per_token": 4665965118.368433,
@@ -425,119 +425,19 @@
   "initial_ffn": 6144,
   "selected_ffn": 6144,
   "physical_layers": 16,
-  "core_layers": 9,
-  "structural_trials": {
-    "rule": "v2 tie-break",
-    "start": {
-      "layers": 16,
-      "mlp_width": 6144
-    },
-    "depths": [
-      {
-        "layers": 16,
-        "flops_per_token": 4665965118.368433,
-        "ffn_slope": 443953.7113189697
-      },
-      {
-        "layers": 17,
-        "flops_per_token": 5212801964.908472,
-        "ffn_slope": 499357.8226709366
-      },
-      {
-        "layers": 18,
-        "flops_per_token": 5759602907.391624,
-        "ffn_slope": 554761.9340229034
-      },
-      {
-        "layers": 19,
-        "flops_per_token": 6306439753.931686,
-        "ffn_slope": 610166.0453748703
-      },
-      {
-        "layers": 20,
-        "flops_per_token": 6842554793.914862,
-        "ffn_slope": 665570.1567268372
-      },
-      {
-        "layers": 21,
-        "flops_per_token": 7389391640.4549465,
-        "ffn_slope": 720974.268078804
-      },
-      {
-        "layers": 22,
-        "flops_per_token": 7936192582.938145,
-        "ffn_slope": 776378.3794307709
-      },
-      {
-        "layers": 23,
-        "flops_per_token": 8483029429.478252,
-        "ffn_slope": 831782.4907827377
-      },
-      {
-        "layers": 24,
-        "flops_per_token": 9019144469.461473,
-        "ffn_slope": 887186.6021347046
-      },
-      {
-        "layers": 25,
-        "flops_per_token": 9565981316.001604,
-        "ffn_slope": 942590.7134866714
-      },
-      {
-        "layers": 26,
-        "flops_per_token": 10112782258.484848,
-        "ffn_slope": 997994.8248386383
-      },
-      {
-        "layers": 27,
-        "flops_per_token": 10659619105.025002,
-        "ffn_slope": 1053398.9361906052
-      },
-      {
-        "layers": 28,
-        "flops_per_token": 11195734145.008268,
-        "ffn_slope": 1108803.047542572
-      },
-      {
-        "layers": 29,
-        "flops_per_token": 11742570991.548445,
-        "ffn_slope": 1164207.1588945389
-      },
-      {
-        "layers": 30,
-        "flops_per_token": 12289371934.031734,
-        "ffn_slope": 1219611.2702465057
-      },
-      {
-        "layers": 31,
-        "flops_per_token": 12836208780.571934,
-        "ffn_slope": 1275015.3815984726
-      },
-      {
-        "layers": 32,
-        "flops_per_token": 13372323820.555246,
-        "ffn_slope": 1330419.4929504395
-      }
-    ],
-    "candidates": [
-      {
-        "layers": 16,
-        "mlp_width": 6144,
-        "estimated_error": -0.0013768533055881216,
-        "audited_error": -0.0013768533055881216
-      },
-      {
-        "layers": 17,
-        "mlp_width": 5120,
-        "estimated_error": 0.006219767027845879
-      },
-      {
-        "layers": 17,
-        "mlp_width": 4992,
-        "estimated_error": -0.0074601028911540634
-      }
-    ]
-  },
-  "verification_only": false,
-  "selection_provenance": null
+  "core_layers": 4,
+  "structural_trials": [],
+  "verification_only": true,
+  "selection_provenance": {
+    "status": "theoretical_preflight_passed",
+    "formula_version": "reference-aten-math-v2",
+    "source_hash": "526665f29884790a864af16385b25ede583334737f923c96a66a270a12920eff",
+    "method_source_hash": "81f872cf2006c200fa19ac563024deb70fedd7fdb7e845360a322dc47e7b98e1",
+    "torch": "2.9.1+cu128",
+    "dense_flops_per_token": 4672398325.44785,
+    "flops_per_token": 4665965118.368433,
+    "relative_error": -0.0013768533055881216,
+    "cumulative_run_audit": "not_run",
+    "cost_record": "../../evidence/costs/hyperloop-20261211/hyperloop.json"
+  }
 }
